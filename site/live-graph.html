@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NSShAoMjOWIO73r+5uYSNDCyjZ3vV45fw5qaEDwFrJo=' 'unsafe-eval' https://www.desmos.com; style-src 'unsafe-inline' https://www.desmos.com; img-src data: blob: https://www.desmos.com; font-src data: https://www.desmos.com; connect-src https://www.desmos.com; worker-src blob: https://www.desmos.com; child-src blob: https://www.desmos.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v6xSzyF/Kk/Ez5Vh/fyt8GnpXatd0yheIN3fUpWqJ3Q=' 'unsafe-eval' https://www.desmos.com; style-src 'unsafe-inline' https://www.desmos.com; img-src data: blob: https://www.desmos.com; font-src data: https://www.desmos.com; connect-src https://www.desmos.com; worker-src blob: https://www.desmos.com; child-src blob: https://www.desmos.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin">
 <title></title>
 <style id="look"></style>
@@ -15,7 +15,7 @@
 <div id="graph"></div>
 <fieldset id="sliders" hidden><legend></legend></fieldset>
 <script>
-(function script(W, P, N) {
+(function script(W, P, N, S) {
     var note = document.getElementById('note'), data = null;
     var told = function (lang) { return W[lang] || W[(navigator.language || '').slice(0, 2)] || W[Object.keys(W)[0]]; };
     var fail = function (why, said) {
@@ -28,7 +28,7 @@
         var text = location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'), bytes = atob(text);
         data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bytes, function (c) { return c.charCodeAt(0); })));
         // The shapes this page reads; a frame from a lesson delivered with a later engine is told so, never guessed at.
-        if (data.v !== 1) throw new Error('shape ' + data.v);
+        if (S.indexOf(data.v) < 0) throw new Error('shape ' + data.v);
     } catch (e) { data = null; fail('its address holds no graph the page can read'); return; }
     document.documentElement.lang = data.l;
     document.title = data.t;
@@ -103,7 +103,7 @@
     };
     calc.observe('expressionAnalysis', read);
     read();
-})({"en":"This graph could not be drawn. Try the link under it, or ask your teacher.","es":"Esta gráfica no se pudo dibujar. Prueba el enlace de abajo, o pregunta a tu maestro."}, {"body":["body"],"graph":["#graph"],"sliders":["#sliders"],"row":[".row"],"label":[".label"],"symbol":[".symbol"],"name":[".name"],"range":[".range"],"value":[".value"],"note":["#note"],"curves":[":root"],"track":[".range::-webkit-slider-runnable-track",".range::-moz-range-track"],"thumb":[".range::-webkit-slider-thumb",".range::-moz-range-thumb"],"focus":[".range:focus-visible"],"unseen":["#sliders legend"]}, {"row_narrow":[".row"],"unseen":[".name"]});
+})({"en":"This graph could not be drawn. Try the link under it, or ask your teacher.","es":"Esta gráfica no se pudo dibujar. Prueba el enlace de abajo, o pregunta a tu maestro."}, {"body":["body"],"graph":["#graph"],"sliders":["#sliders"],"row":[".row"],"label":[".label"],"symbol":[".symbol"],"name":[".name"],"range":[".range"],"value":[".value"],"note":["#note"],"curves":[":root"],"track":[".range::-webkit-slider-runnable-track",".range::-moz-range-track"],"thumb":[".range::-webkit-slider-thumb",".range::-moz-range-thumb"],"focus":[".range:focus-visible"],"unseen":["#sliders legend"]}, {"row_narrow":[".row"],"unseen":[".name"]}, ["graph-1"]);
 </script>
 </body>
 </html>
