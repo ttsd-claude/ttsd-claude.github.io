@@ -1,0 +1,36 @@
+# The deploy of the plugin's public site, published with it by tests/site/publish.js, which fills in DESMOS_KEY.
+# GitHub's own way to serve a site from a workflow: the pages are taken from site/, the drawing library's key is filled in
+# from the repository's secret, and the result is served. The key is in no file of the repository.
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill in the key
+        env:
+          KEY: ${{ secrets.DESMOS_KEY }}
+        run: |
+          case "$KEY" in ''|*[!A-Za-z0-9]*) echo "the key is missing, or is more than letters and digits"; exit 1;; esac
+          cp -R site _site
+          find _site -name '*.html' -exec sed -i "s/{key}/$KEY/g" {} +
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

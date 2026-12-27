@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- Made by the plugin from plugin/engine/shape/graphpage.js. Never changed by hand. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NSShAoMjOWIO73r+5uYSNDCyjZ3vV45fw5qaEDwFrJo=' 'unsafe-eval' https://www.desmos.com; style-src 'unsafe-inline' https://www.desmos.com; img-src data: blob: https://www.desmos.com; font-src data: https://www.desmos.com; connect-src https://www.desmos.com; worker-src blob: https://www.desmos.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin">
+<title></title>
+<style id="look"></style>
+<script src="https://www.desmos.com/api/v1.11/calculator.js?apiKey={key}"></script>
+</head>
+<body>
+<p id="note"></p>
+<div id="graph"></div>
+<fieldset id="sliders" hidden><legend></legend></fieldset>
+<script>
+(function script(W, P, N) {
+    var note = document.getElementById('note'), data = null;
+    var told = function (lang) { return W[lang] || W[(navigator.language || '').slice(0, 2)] || W[Object.keys(W)[0]]; };
+    var fail = function (why, said) {
+        note.textContent = said || told(data && data.l);
+        note.hidden = false;
+        document.getElementById('graph').hidden = true;
+        window.__graph = { ready: false, failed: why, errors: [] };
+    };
+    try {
+        var text = location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'), bytes = atob(text);
+        data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bytes, function (c) { return c.charCodeAt(0); })));
+        // The shapes this page reads; a frame from a lesson delivered with a later engine is told so, never guessed at.
+        if (data.v !== 1) throw new Error('shape ' + data.v);
+    } catch (e) { data = null; fail('its address holds no graph the page can read'); return; }
+    document.documentElement.lang = data.l;
+    document.title = data.t;
+    // The look: each part's declarations, set on a rule of the page's own selector. A look that would fetch anything is no look.
+    var sheet = document.getElementById('look').sheet, M = data.m;
+    var dress = function (into, parts, looks) {
+        Object.keys(parts).forEach(function (p) {
+            var css = String((looks || {})[p] || '');
+            if (!css || /url\s*\(|image-set|@|\\/i.test(css)) return;
+            parts[p].forEach(function (sel) {
+                try { var at = into.insertRule(sel + ' {}', into.cssRules.length); into.cssRules[at].style.cssText = css; } catch (e) { /* a selector this engine does not know */ }
+            });
+        });
+    };
+    dress(sheet, P, data.k);
+    var fixed = [['#graph', 'height: ' + Number(M.graph) + 'px'], ['#sliders', 'padding-top: ' + Number(M.pad) + 'px; padding-bottom: ' + Number(M.pad) + 'px'], ['.row', 'height: ' + Number(M.row) + 'px']];
+    fixed.forEach(function (f) { var at = sheet.insertRule(f[0] + ' {}', sheet.cssRules.length); sheet.cssRules[at].style.cssText = f[1]; });
+    var media = sheet.cssRules[sheet.insertRule('@media (max-width: ' + Number(M.narrow) + 'px) {}', sheet.cssRules.length)];
+    dress(media, N, data.q);
+    if (!window.Desmos || typeof window.Desmos.GraphingCalculator !== 'function') { fail('the drawing library did not load', data.w.failed); return; }
+    var look = getComputedStyle(document.documentElement), color = function (name) { return look.getPropertyValue(name).trim(); };
+    var calc = window.Desmos.GraphingCalculator(document.getElementById('graph'), {
+        expressions: false, settingsMenu: false, zoomButtons: false, lockViewport: true, keypad: false, border: false, links: false,
+        graphDescription: data.t, pointsOfInterest: false, trace: false,
+    });
+    window.Calc = calc;
+    calc.updateSettings({ xAxisLabel: data.x.label, yAxisLabel: data.y.label });
+    calc.setMathBounds({ left: data.x.from, right: data.x.to, bottom: data.y.from, top: data.y.to });
+    var shown = function (s, v) { return Number(v).toFixed(s.k) + (s.u ? '\u00a0' + s.u : ''); };
+    data.s.forEach(function (s, i) { calc.setExpression({ id: 's' + i, latex: s.v + '=' + s.s, sliderBounds: { min: String(s.a), max: String(s.b), step: String(s.d) } }); });
+    data.c.forEach(function (c, i) { calc.setExpression({ id: 'c' + i, latex: c, color: color('--curve-' + (i % M.curves + 1)), lineWidth: M.line }); });
+    data.p.forEach(function (p, i) { calc.setExpression({ id: 'p' + i, latex: p.at, color: color('--point'), label: p.label || '', showLabel: !!p.label, dragMode: window.Desmos.DragModes.NONE, pointSize: M.point }); });
+
+    var group = document.getElementById('sliders');
+    group.querySelector('legend').textContent = data.w.sliders;
+    data.s.forEach(function (s, i) {
+        var row = document.createElement('div'), label = document.createElement('label'), sym = document.createElement('span'), name = document.createElement('span');
+        var range = document.createElement('input'), value = document.createElement('output');
+        row.className = 'row';
+        label.className = 'label'; label.htmlFor = 'slider-' + i;
+        sym.className = 'symbol';
+        var letter = document.createElement('span');
+        letter.textContent = s.i ? s.i[0] : s.v;
+        sym.appendChild(letter);
+        if (s.i && s.i[1]) { var sub = document.createElement('sub'); sub.textContent = s.i[1]; sub.style.fontStyle = 'normal'; sym.appendChild(sub); }
+        name.className = 'name'; name.textContent = s.n;
+        label.appendChild(sym); label.appendChild(name);
+        range.type = 'range'; range.className = 'range'; range.id = 'slider-' + i;
+        range.min = s.a; range.max = s.b; range.step = s.d; range.value = s.s;
+        value.className = 'value'; value.htmlFor = range.id;
+        var set = function () {
+            value.textContent = shown(s, range.value);
+            range.style.setProperty('--at', ((range.value - s.a) / (s.b - s.a) * 100) + '%');
+            range.setAttribute('aria-valuetext', s.n + ', ' + shown(s, range.value));
+            calc.setExpression({ id: 's' + i, latex: s.v + '=' + range.value });
+        };
+        range.addEventListener('input', set);
+        set();
+        row.appendChild(label); row.appendChild(range); row.appendChild(value);
+        group.appendChild(row);
+    });
+    group.hidden = false;
+    note.hidden = true;
+    window.addEventListener('resize', function () { calc.resize(); });
+    // What a proof in a browser reads: whether the graph is drawn, and which of its curves and points Desmos could not read.
+    window.__graph = { ready: false, errors: [] };
+    var ids = data.c.map(function (c, i) { return 'c' + i; }).concat(data.p.map(function (p, i) { return 'p' + i; }));
+    var read = function () {
+        var a = calc.expressionAnalysis || {}, seen = ids.filter(function (id) { return a[id]; });
+        if (seen.length < ids.length) return;
+        window.__graph = { ready: true, errors: ids.filter(function (id) { return a[id].isError; }).map(function (id) { return id + (a[id].errorMessage ? ': ' + a[id].errorMessage : ''); }) };
+    };
+    calc.observe('expressionAnalysis', read);
+    read();
+})({"en":"This graph could not be drawn. Try the link under it, or ask your teacher.","es":"Esta gráfica no se pudo dibujar. Prueba el enlace de abajo, o pregunta a tu maestro."}, {"body":["body"],"graph":["#graph"],"sliders":["#sliders"],"row":[".row"],"label":[".label"],"symbol":[".symbol"],"name":[".name"],"range":[".range"],"value":[".value"],"note":["#note"],"curves":[":root"],"track":[".range::-webkit-slider-runnable-track",".range::-moz-range-track"],"thumb":[".range::-webkit-slider-thumb",".range::-moz-range-thumb"],"focus":[".range:focus-visible"],"unseen":["#sliders legend"]}, {"row_narrow":[".row"],"unseen":[".name"]});
+</script>
+</body>
+</html>
